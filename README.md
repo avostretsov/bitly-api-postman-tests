@@ -10,3 +10,18 @@ $ npm install
 ```
 $ npm test
 ```
+
+### Reporting
+1. Upon newman test completion html report gets generated.
+2. Report can be found in the /newman folder
+3. To view the report, copy its path and paste it into the browser > Enter
+
+### To review Postman collection and the test code
+1. Have Postman app installed locally
+```
+https://www.postman.com/downloads/
+```
+2. From postman app, import postman collection:
+```
+postman/Bitly.postman_collection.json
+```
