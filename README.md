@@ -6,11 +6,11 @@
 ```
 $ npm install
 ```
+
 ### To run newman tests
 ```
 $ npm test
 ```
-
 ### Reporting
 1. Upon newman test completion html report gets generated.
 2. Report can be found in the /newman folder
