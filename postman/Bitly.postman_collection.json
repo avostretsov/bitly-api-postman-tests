@@ -1,0 +1,870 @@
+{
+	"info": {
+		"_postman_id": "c30cc01a-6d33-460a-9a0c-6d1bd8444186",
+		"name": "Bitly",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Retrieve User",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if (pm.response.code !== 200) {",
+							"    console.warn(\"Unable to retreive user. Terminating tests.\")",
+							"    postman.setNextRequest(null)",
+							"} else {",
+							"    const jsonData = pm.response.json()",
+							"",
+							"    pm.test(\"User is active\", () => {",
+							"        pm.expect(jsonData.is_active).to.eql(true)",
+							"    })",
+							"    pm.test(\"User\\'s email is verified\", () => {",
+							"        pm.expect(jsonData.emails[0].is_verified).to.eql(true)",
+							"    })",
+							"    pm.test(\"Resp body has matching email\", () => {",
+							"        const actualEmail = jsonData.emails[0].email",
+							"        const expectedEmail = pm.variables.get(\"email\")",
+							"        pm.expect(actualEmail).to.eql(expectedEmail)",
+							"    })",
+							"    const expectedUsername = pm.variables.get(\"username\")",
+							"    pm.test(\"Resp body has matching login\", () => {",
+							"        const actualLogin = jsonData.login",
+							"        pm.expect(actualLogin).to.eql(expectedUsername)",
+							"    })",
+							"    pm.test(\"Resp body has matching name\", () => {",
+							"        const actualName = jsonData.name",
+							"        pm.expect(actualName).to.eql(expectedUsername)",
+							"    })",
+							"    pm.test(\"Resp body has default_group_guid\", () => {",
+							"        const groupGuid = jsonData.default_group_guid",
+							"        pm.expect(groupGuid).to.exist",
+							"        pm.collectionVariables.set(\"group_guid\", groupGuid)",
+							"    })",
+							"}",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{access_token}}"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/user",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"user"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "200",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "https://api-ssl.bitly.com/v4/user",
+							"protocol": "https",
+							"host": [
+								"api-ssl",
+								"bitly",
+								"com"
+							],
+							"path": [
+								"v4",
+								"user"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx"
+						},
+						{
+							"key": "Date",
+							"value": "Thu, 22 Jun 2023 20:56:18 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Content-Length",
+							"value": "294"
+						},
+						{
+							"key": "Strict-Transport-Security",
+							"value": "max-age=31536000; includeSubDomains"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=blockFilter"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "Content-Security-Policy",
+							"value": "default-src 'none"
+						},
+						{
+							"key": "Via",
+							"value": "1.1 google"
+						},
+						{
+							"key": "Alt-Svc",
+							"value": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"created\": \"2023-06-22T18:07:24+0000\",\n    \"modified\": \"2023-06-22T18:07:24+0000\",\n    \"login\": \"demo_user\",\n    \"is_active\": true,\n    \"is_2fa_enabled\": false,\n    \"name\": \"demo_user\",\n    \"emails\": [\n        {\n            \"email\": \"user@example.com\",\n            \"is_primary\": true,\n            \"is_verified\": true\n        }\n    ],\n    \"is_sso_user\": false,\n    \"default_group_guid\": \"Bn6miUAqrQM\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Shorten Link",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if (pm.response.code !== 200) {",
+							"    console.warn(\"Unable to shorten link. Terminating tests.\")",
+							"    postman.setNextRequest(null)",
+							"} else {",
+							"    const jsonData = pm.response.json()",
+							"    pm.test(\"Resp body has Bitlink id\", () => {",
+							"        const fullBitlinkId = jsonData.id",
+							"        pm.expect(fullBitlinkId).to.exist",
+							"        pm.collectionVariables.set(\"full_bitlink_id\", fullBitlinkId)",
+							"    })",
+							"    pm.test(\"Bitlink is not archived\", () => {",
+							"        pm.expect(jsonData.archived).to.eql(false)",
+							"    })",
+							"    pm.test(\"Bitlink is of matching group\", () => {",
+							"        const actualGroup = jsonData.references.group",
+							"        const expectedGroupGuid = pm.collectionVariables.get(\"group_guid\")",
+							"        pm.expect(actualGroup).to.include(expectedGroupGuid)",
+							"    })",
+							"}",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{access_token}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"long_url\": \"https://dev.bitly.com\",\n  \"domain\": \"bit.ly\",\n  \"group_guid\": \"{{group_guid}}\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/shorten",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"shorten"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "200",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"long_url\": \"https://dev.bitly.com\",\n  \"domain\": \"bit.ly\",\n  \"group_guid\": \"{{group_guid}}\"\n}"
+						},
+						"url": {
+							"raw": "https://api-ssl.bitly.com/v4/shorten",
+							"protocol": "https",
+							"host": [
+								"api-ssl",
+								"bitly",
+								"com"
+							],
+							"path": [
+								"v4",
+								"shorten"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx"
+						},
+						{
+							"key": "Date",
+							"value": "Thu, 22 Jun 2023 21:27:37 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Content-Length",
+							"value": "271"
+						},
+						{
+							"key": "Strict-Transport-Security",
+							"value": "max-age=31536000; includeSubDomains"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=blockFilter"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "Content-Security-Policy",
+							"value": "default-src 'none"
+						},
+						{
+							"key": "Via",
+							"value": "1.1 google"
+						},
+						{
+							"key": "Alt-Svc",
+							"value": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"created_at\": \"2023-06-22T19:14:34+0000\",\n    \"id\": \"bitly.is/43X16RW\",\n    \"link\": \"https://bitly.is/43X16RW\",\n    \"custom_bitlinks\": [],\n    \"long_url\": \"https://dev.bitly.com/\",\n    \"archived\": false,\n    \"tags\": [],\n    \"deeplinks\": [],\n    \"references\": {\n        \"group\": \"https://api-ssl.bitly.com/v4/groups/Bn6miUAqrQM\"\n    }\n}"
+				}
+			]
+		},
+		{
+			"name": "Retreive Bitlink",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"let bitlinkId = pm.collectionVariables.get(\"full_bitlink_id\").split('/')[1]",
+							"pm.collectionVariables.set(\"bitlink_id\", bitlinkId)"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if (pm.response.code !== 200) {",
+							"    console.warn(\"Unable to retrieve Bitlink. Terminating tests.\")",
+							"    postman.setNextRequest(null)",
+							"} else {",
+							"    const jsonData = pm.response.json()",
+							"    pm.test(\"Resp body has Bitlink id\", () => {",
+							"        const fullBitlinkId = jsonData.id",
+							"        pm.expect(fullBitlinkId).to.exist",
+							"        pm.collectionVariables.set(\"full_bitlink_id\", fullBitlinkId)",
+							"    })",
+							"    pm.test(\"Bitlink is not archived\", () => {",
+							"        pm.expect(jsonData.archived).to.eql(false)",
+							"    })",
+							"    pm.test(\"Bitlink is of matching group\", () => {",
+							"        const actualGroup = jsonData.references.group",
+							"        const expectedGroupGuid = pm.collectionVariables.get(\"group_guid\")",
+							"        pm.expect(actualGroup).to.include(expectedGroupGuid)",
+							"    })",
+							"    pm.test(\"Bitlink created by matching user\", () => {",
+							"        const expectedUsername = pm.variables.get(\"username\")",
+							"        const actualUsername = jsonData.created_by",
+							"        pm.expect(actualUsername).to.eql(expectedUsername)",
+							"    })",
+							"    pm.test(\"Bitlink has title\", () => {",
+							"        const bitLnkTitle = jsonData.title",
+							"        pm.expect(bitLnkTitle).to.exist",
+							"        pm.collectionVariables.set(\"bitlink_title\", bitLnkTitle)",
+							"    })",
+							"}",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{access_token}}"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/bitlinks/bit.ly/:id",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"bitlinks",
+						"bit.ly",
+						":id"
+					],
+					"variable": [
+						{
+							"key": "id",
+							"value": "{{bitlink_id}}"
+						}
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "200",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "https://api-ssl.bitly.com/v4/bitlinks/bit.ly/:id",
+							"protocol": "https",
+							"host": [
+								"api-ssl",
+								"bitly",
+								"com"
+							],
+							"path": [
+								"v4",
+								"bitlinks",
+								"bit.ly",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{bitlink_id}}"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx"
+						},
+						{
+							"key": "Date",
+							"value": "Thu, 22 Jun 2023 22:12:40 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Content-Length",
+							"value": "394"
+						},
+						{
+							"key": "Strict-Transport-Security",
+							"value": "max-age=31536000; includeSubDomains"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=blockFilter"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "Content-Security-Policy",
+							"value": "default-src 'none"
+						},
+						{
+							"key": "Via",
+							"value": "1.1 google"
+						},
+						{
+							"key": "Alt-Svc",
+							"value": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"created_at\": \"2023-06-22T19:14:34+0000\",\n    \"id\": \"bitly.is/43X16RW\",\n    \"link\": \"https://bitly.is/43X16RW\",\n    \"custom_bitlinks\": [],\n    \"long_url\": \"https://dev.bitly.com/\",\n    \"title\": \"Introduction | Bitly Developer\",\n    \"archived\": false,\n    \"created_by\": \"demo_user\",\n    \"client_id\": \"a5e8cebb233c5d07e5c553e917dffb92fec5264d\",\n    \"tags\": [],\n    \"deeplinks\": [],\n    \"references\": {\n        \"group\": \"https://api-ssl.bitly.com/v4/groups/Bn6miUAqrQM\"\n    }\n}"
+				}
+			]
+		},
+		{
+			"name": "Update Bitlink",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"bitlink_title_updated\", pm.collectionVariables.replaceIn('{{$randomLoremSentence}}'))"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if (pm.response.code !== 200) {",
+							"    console.warn(\"Unable to retrieve Bitlink. Terminating tests.\")",
+							"    postman.setNextRequest(null)",
+							"} else {",
+							"    const jsonData = pm.response.json()",
+							"    pm.test(\"Resp body has Bitlink id\", () => {",
+							"        const fullBitlinkId = jsonData.id",
+							"        pm.expect(fullBitlinkId).to.exist",
+							"        pm.collectionVariables.set(\"full_bitlink_id\", fullBitlinkId)",
+							"    })",
+							"    pm.test(\"Bitlink is not archived\", () => {",
+							"        pm.expect(jsonData.archived).to.eql(false)",
+							"    })",
+							"    pm.test(\"Bitlink is of matching group\", () => {",
+							"        const actualGroup = jsonData.references.group",
+							"        const expectedGroupGuid = pm.collectionVariables.get(\"group_guid\")",
+							"        pm.expect(actualGroup).to.include(expectedGroupGuid)",
+							"    })",
+							"    pm.test(\"Bitlink created by matching user\", () => {",
+							"        const expectedUsername = pm.variables.get(\"username\")",
+							"        const actualUsername = jsonData.created_by",
+							"        pm.expect(actualUsername).to.eql(expectedUsername)",
+							"    })",
+							"    pm.test(\"Bitlink has updated title\", () => {",
+							"        const bitLnkTitle = jsonData.title",
+							"        pm.expect(bitLnkTitle).to.exist",
+							"        pm.collectionVariables.set(\"bitlink_title\", bitLnkTitle)",
+							"    })",
+							"}",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{access_token}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"title\": \"{{bitlink_title_updated}}\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/bitlinks/bit.ly/:id",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"bitlinks",
+						"bit.ly",
+						":id"
+					],
+					"variable": [
+						{
+							"key": "id",
+							"value": "{{bitlink_id}}"
+						}
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "200",
+					"originalRequest": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"{{$randomLoremSentence}}\"\n}"
+						},
+						"url": {
+							"raw": "https://api-ssl.bitly.com/v4/bitlinks/bit.ly/:id",
+							"protocol": "https",
+							"host": [
+								"api-ssl",
+								"bitly",
+								"com"
+							],
+							"path": [
+								"v4",
+								"bitlinks",
+								"bit.ly",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{bitlink_id}}"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx"
+						},
+						{
+							"key": "Date",
+							"value": "Thu, 22 Jun 2023 22:47:45 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Content-Length",
+							"value": "388"
+						},
+						{
+							"key": "Strict-Transport-Security",
+							"value": "max-age=31536000; includeSubDomains"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=blockFilter"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "Content-Security-Policy",
+							"value": "default-src 'none"
+						},
+						{
+							"key": "Via",
+							"value": "1.1 google"
+						},
+						{
+							"key": "Alt-Svc",
+							"value": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"created_at\": \"2023-06-22T19:14:34+0000\",\n    \"id\": \"bit.ly/43X16RW\",\n    \"link\": \"https://bit.ly/43X16RW\",\n    \"custom_bitlinks\": [],\n    \"long_url\": \"https://dev.bitly.com/\",\n    \"title\": \"Nihil et libero rerum omnis.\",\n    \"archived\": false,\n    \"created_by\": \"demo_user\",\n    \"client_id\": \"a5e8cebb233c5d07e5c553e917dffb92fec5264d\",\n    \"tags\": [],\n    \"deeplinks\": [],\n    \"references\": {\n        \"group\": \"https://api-ssl.bitly.com/v4/groups/Bn6miUAqrQM\"\n    }\n}"
+				}
+			]
+		},
+		{
+			"name": "Retreive Bitlink - updated",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"link_updating_timeout\", 10000)"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if (pm.response.code !== 200) {",
+							"    console.warn(\"Unable to retrieve Bitlink. Terminating tests.\")",
+							"    postman.setNextRequest(null)",
+							"} else {",
+							"    const jsonData = pm.response.json()",
+							"    const bitLnkTitle = jsonData.title",
+							"    const bitlinkTitleUpdated = pm.collectionVariables.get(\"bitlink_title_updated\")",
+							"    let verifyLink = () => {",
+							"        pm.test(\"Bitlink has updated title\", () => {",
+							"            pm.expect(bitLnkTitle).to.eql(bitlinkTitleUpdated)",
+							"        })",
+							"        pm.test(\"Resp body has Bitlink id\", () => {",
+							"            const fullBitlinkId = jsonData.id",
+							"            pm.expect(fullBitlinkId).to.exist",
+							"            pm.collectionVariables.set(\"full_bitlink_id\", fullBitlinkId)",
+							"        })",
+							"        pm.test(\"Bitlink is not archived\", () => {",
+							"            pm.expect(jsonData.archived).to.eql(false)",
+							"        })",
+							"        pm.test(\"Bitlink is of matching group\", () => {",
+							"            const actualGroup = jsonData.references.group",
+							"            const expectedGroupGuid = pm.collectionVariables.get(\"group_guid\")",
+							"            pm.expect(actualGroup).to.include(expectedGroupGuid)",
+							"        })",
+							"        pm.test(\"Bitlink created by matching user\", () => {",
+							"            const expectedUsername = pm.variables.get(\"username\")",
+							"            const actualUsername = jsonData.created_by",
+							"            pm.expect(actualUsername).to.eql(expectedUsername)",
+							"        })",
+							"    }",
+							"    if(bitLnkTitle === bitlinkTitleUpdated) {",
+							"        if(pm.collectionVariables.get(\"titleUpdatingRetried\")) {",
+							"            console.info(\"Link\\'s Title got updated. Verifying Link.\")",
+							"        }",
+							"        verifyLink()",
+							"    } else {",
+							"        const delay = 500",
+							"        let delayAggregated = delay + pm.response.responseTime",
+							"        const linkUpdatingTimeout = pm.collectionVariables.get(\"link_updating_timeout\")",
+							"        let linkUpdatingTimeoutCounter",
+							"        if (!pm.collectionVariables.get(\"link_updating_timeout_counter\")) {",
+							"            linkUpdatingTimeoutCounter = linkUpdatingTimeout",
+							"        } else {",
+							"            linkUpdatingTimeoutCounter = pm.collectionVariables.get(\"link_updating_timeout_counter\") - delayAggregated",
+							"        }",
+							"        pm.collectionVariables.set(\"link_updating_timeout_counter\", linkUpdatingTimeoutCounter)",
+							"        const updateStatusErr = 'Link\\'s Title has not been updated'",
+							"        if (linkUpdatingTimeoutCounter > 0) {",
+							"            if (linkUpdatingTimeoutCounter < delayAggregated) {",
+							"                console.info(`${updateStatusErr} and re-try timeout is getting maxed out. Retrying for the last time in ${linkUpdatingTimeoutCounter}ms`)",
+							"                setTimeout(() => {}, delay)",
+							"                postman.setNextRequest(\"Retreive Bitlink - updated\")",
+							"            } else {",
+							"                console.info(`${updateStatusErr}. Re-trying in ${delay}ms`)",
+							"                console.info(`Current re-try timeout: ${linkUpdatingTimeoutCounter}ms`)",
+							"                setTimeout(() => {}, delay)",
+							"                pm.collectionVariables.set(\"titleUpdatingRetried\", true)",
+							"                postman.setNextRequest(\"Retreive Bitlink - updated\")",
+							"            }",
+							"        } else {",
+							"            console.warn(`${updateStatusErr} within allowed timeout threashold of ${linkUpdatingTimeout/1000} seconds. The test verifying updated title is expected to fail`)",
+							"            verifyLink()",
+							"        }",
+							"    }",
+							"}",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{access_token}}"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/bitlinks/bit.ly/:id",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"bitlinks",
+						"bit.ly",
+						":id"
+					],
+					"variable": [
+						{
+							"key": "id",
+							"value": "{{bitlink_id}}"
+						}
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "200",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "https://api-ssl.bitly.com/v4/bitlinks/bit.ly/:id",
+							"protocol": "https",
+							"host": [
+								"api-ssl",
+								"bitly",
+								"com"
+							],
+							"path": [
+								"v4",
+								"bitlinks",
+								"bit.ly",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{bitlink_id}}"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx"
+						},
+						{
+							"key": "Date",
+							"value": "Thu, 22 Jun 2023 22:12:40 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Content-Length",
+							"value": "394"
+						},
+						{
+							"key": "Strict-Transport-Security",
+							"value": "max-age=31536000; includeSubDomains"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=blockFilter"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "Content-Security-Policy",
+							"value": "default-src 'none"
+						},
+						{
+							"key": "Via",
+							"value": "1.1 google"
+						},
+						{
+							"key": "Alt-Svc",
+							"value": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"created_at\": \"2023-06-22T19:14:34+0000\",\n    \"id\": \"bitly.is/43X16RW\",\n    \"link\": \"https://bitly.is/43X16RW\",\n    \"custom_bitlinks\": [],\n    \"long_url\": \"https://dev.bitly.com/\",\n    \"title\": \"Introduction | Bitly Developer\",\n    \"archived\": false,\n    \"created_by\": \"demo_user\",\n    \"client_id\": \"a5e8cebb233c5d07e5c553e917dffb92fec5264d\",\n    \"tags\": [],\n    \"deeplinks\": [],\n    \"references\": {\n        \"group\": \"https://api-ssl.bitly.com/v4/groups/Bn6miUAqrQM\"\n    }\n}"
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"const accessToken = pm.variables.get(\"access_token\")",
+					"pm.collectionVariables.set(\"access_token\", accessToken)"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"pm.test(\"Status code is 200\", () => {",
+					"    pm.response.to.have.status(200)",
+					"})",
+					"pm.test(\"Response time is less than 2000ms\", () => {",
+					"    pm.expect(pm.response.responseTime).to.be.below(2000)",
+					"})"
+				]
+			}
+		}
+	]
+}
