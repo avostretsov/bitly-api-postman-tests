@@ -1,0 +1,36 @@
+name: API tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      BITLY_ACCESS_TOKEN: ${{ secrets.BITLY_ACCESS_TOKEN }}
+      BITLY_USERNAME: ${{ secrets.BITLY_USERNAME }}
+      BITLY_EMAIL: ${{ secrets.BITLY_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Check the collection and runner
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('postman/Bitly.postman_collection.json', 'utf8'))"
+          node --check scripts/run-tests.js
+      - name: Run against Bitly
+        if: env.BITLY_ACCESS_TOKEN != ''
+        run: npm test
+      - name: Note skipped run
+        if: env.BITLY_ACCESS_TOKEN == ''
+        run: echo "::notice::Bitly secrets are not set, so the live API run was skipped."
+      - uses: actions/upload-artifact@v4
+        if: always() && env.BITLY_ACCESS_TOKEN != ''
+        with:
+          name: api-report
+          path: newman/report.html

@@ -1,2 +1,4 @@
-newman
-# secrets.json
+node_modules/
+newman/
+.env
+.DS_Store
